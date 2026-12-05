@@ -31,6 +31,8 @@ This speaks MCP to the published connections rather than wrapping a REST API. Tw
 
 - [Install](#install)
 - [Commands](#commands)
+- [The terminal](#the-terminal)
+- [Your own market data](#your-own-market-data)
 - [Servers](#servers)
 - [What you can ask it](#what-you-can-ask-it)
 - [Accounts and signing in](#accounts-and-signing-in)
@@ -65,6 +67,94 @@ Requires Node 20 or later.
 `--server 0700|tremor|strategy|executive|trademark|wealth|mandates|research` (default `executive`) · `--json` for the raw payload.
 
 `--arg` values are parsed as JSON when they parse, else kept as strings — so `--arg days=90` sends a number and `--arg mark=NOVARA` sends a string.
+
+## The terminal
+
+```bash
+antevo terminal --demo
+```
+
+One screen: charts, technical reads and peers from your own market data, beside Antevo's reads. `--demo` opens it on made-up instruments so you can look before adding a key; without it, and with no source of your own, it opens on Antevo's open panels, which need no account.
+
+Type a code and press Enter to open a panel. Type an instrument on its own (`AAPL`) to point the chart, the technical read and the peers at it.
+
+| Code | Panel | From |
+|---|---|---|
+| `CHART AAPL 6M` | price with its 50- and 200-day averages and volume (1M to 3Y); add `CANDLE` for candles | your source |
+| `TECH AAPL SPY` | trend, regime, RSI, MACD, volatility, against a benchmark | your source, worked out here |
+| `PX AAPL MSFT` | latest prices with a 90-day line each | your source |
+| `PEER AAPL` | margins, growth and multiples against peers | your source |
+| `COMP AAPL MSFT NVDA 1Y` | two to five instruments on one scale, from 100 at the start | your source, worked out here |
+| `DD AAPL 3Y` | how far below its high, and the deepest falls with their dates | your source, worked out here |
+| `CORR AAPL MSFT GLD TLT` | how a list moves together: a year against the last 60 sessions | your source, worked out here |
+| `SEAS AAPL` | what each calendar month has done on average, and how often it rose | your source, worked out here |
+| `SCAN AAPL MSFT NVDA` | trend, distance from the averages, RSI and what each did lately | your source, worked out here |
+| `MONEY` | what each risk on today's list would cost you, in your currency, and which events and breaking links touch what you own | your book on Antevo, `antevo login` |
+| `TODAY` `LOAN` `BAD` `WATCH` | what needs you today, each loan against its limit today and under the what-ifs, the worst what-if for each portfolio, your watchlist in percent | your book on Antevo, `antevo login` |
+| `SUCC` `REHR` | whether the family could find and reach everything, and the first thirty days rehearsed step by step: ready, blocked, not confirmed, not recorded. People by role, never by name | your book on Antevo; the household's owner, admins, members and spouse only |
+| `DOCS` `FAM` `GOAL` `PROP` | the vault by domain (names and status, never the contents), the family and structures, each goal against where it stands, each property with what it brings in and costs | your book on Antevo, `antevo login` |
+| `ALERT` `PLAN` `RATE 50` | unread alerts, every limit a portfolio has crossed drawn against the limit, and what a rate move you name adds to a variable loan's yearly interest | your book on Antevo, `antevo login` |
+| `DUE` `BANK` `INC` | the dates ahead that touch what you hold, which bank holds what, and income over the past year with the next payment | your book on Antevo, `antevo login` |
+| `GEO CH` `NEW` `COLL` `AUCT` `IDX wine` | the world map as layers for a country, a region or everywhere; Antevo's latest notes, videos and podcasts; collectibles against wealth, recent results, and an index as a move in percent | Antevo, `antevo login` |
+| `SECT energy` | the latest sector note from The 07:00 Brief | Antevo, no account |
+| `MARK name` `HOLD holder` `OPP CH` | what the trademark registers hold near a name, how a holder files with the evidence, and how long there is to oppose at an office. What is on file, never clearance | Antevo Trademark, no account |
+| `CO name` `CANT ZG` | a Swiss company's register entry with its latest gazette notices, and a canton's week on the register as counts | Antevo Companies, free lookup, no account |
+| `FIND name` `FILE id OPEN` | candidates for a company, free; and its full file, which is charged. `FILE id` shows the cost and asks nothing until you add `OPEN` | Antevo Companies, `antevo login` |
+| `PAY` | what changed on your payees and when each was last checked | Antevo Guard, `antevo login` |
+| `TM` `CLASS 9` `BOOK holder` `FILER` | your watched marks, how busy a class is, a holder's whole book, the filers you follow. These need the Antevo Trademark sign-in, which the terminal does not have yet: they say so | Antevo Trademark account |
+| `NOTE words` | your own note, as you wrote it | this machine only |
+| `NET` `TOP` `CTRY` `DRIFT` | net worth, largest holdings, countries and sectors, each portfolio against its plan | your book on Antevo, `antevo login` |
+| `BRF` `EXEC` `PULSE` | The 07:00 Brief, the Executive Brief, the morning's markets | Antevo, no account |
+| `RISK` `CAL` `COVER` | the risk radar, what is coming up, the longer notes by area | Antevo, no account |
+| `TREM` `LINKS` | the Tremor index, and the market pairs furthest from their usual | Antevo, no account |
+| `STRAT` | the business board for companies | Antevo, no account |
+| `DESK rates …` | a question to a research desk | Antevo, `antevo login` |
+
+`SRC ADD fmp` adds a provider without leaving the terminal: the key is typed hidden and saved in your keychain. `SRC ADD files <folder>` reads a folder of CSV files. `SRC` shows where each kind of data comes from.
+
+The costs in `MONEY`, `LOAN` and `BAD` are Antevo's what-ifs run on your holdings. They are not forecasts, and each panel says so. Signed in with no source of your own, `CHART` and `TECH` use Antevo's history and show moves in percent only: a price level is shown only from your own source.
+
+`MONEY` matches on your machine, by words: a holding's name, the sectors and countries behind the book, and bonds. A match is a pointer to what to read, not a measure of impact, and shares under 1% of the book are left out. With more than one household on the account, `HH` lists them and `HH 2` picks one. `--demo` shows these panels on a made-up book.
+
+The list panels (`COMP`, `CORR`, `SCAN`) use your watchlist when you type no instruments.
+
+Tab moves the focus, Enter on an empty line fills the screen with the panel in focus, the arrows scroll it, `X` closes it, `+CHART MSFT` opens a second one, `SAVE` keeps the desk for next time, `AMBER`, `NIGHT` and `PAPER` change the colours, `Q` leaves. `antevo terminal --once` draws one frame and exits, for a pipe or a screenshot.
+
+The rules are the ones below: a price level or a figure is shown only from your own source, labelled with it, and it is never sent to Antevo; nothing on the screen says buy or sell.
+
+## Your own market data
+
+Bring your own market data and the CLI uses it in place of Antevo's: a key for a data provider, a folder of your own files, or any MCP server. It covers three kinds of data, called slots: `prices`, `history` and `fundamentals`. Each slot is filled by your source when you have set one, and by Antevo otherwise.
+
+```bash
+antevo sources add fmp                 # asks for your key, hidden; saved in your keychain
+antevo sources                         # where each slot comes from
+antevo sources test                    # one call per slot, to check the key and the plan
+antevo px AAPL MSFT NESN.SW            # latest prices
+antevo tech NESN.SW --benchmark SMI    # technical read, worked out on this machine
+antevo peers AAPL                      # ratios against peers
+antevo history AAPL --days 90
+```
+
+| Source | `antevo sources add …` | Fills |
+|:--|:--|:--|
+| Financial Modeling Prep | `fmp` | prices, history, fundamentals |
+| Alpha Vantage | `alphavantage` | prices, history, fundamentals |
+| EODHD | `eodhd` | prices, history, fundamentals |
+| Twelve Data | `twelvedata` | prices, history |
+| Tiingo | `tiingo` | prices, history |
+| Polygon | `polygon` | prices (the previous close), history |
+| Finnhub | `finnhub` | prices, fundamentals |
+| Your files | `files --dir <folder>` | `<SYMBOL>.csv` per instrument (date and close columns, with open, high, low and volume if you have them); `fundamentals.json` if you have it |
+| Any MCP server | `mcp --url <address> --history <tool> --prices <tool> --fundamentals <tool>` | the slots you name a tool for |
+
+A slot a provider keeps behind a paid add-on is not claimed by its adapter: the slot stays with Antevo, or with whichever source you choose using `antevo sources use <slot> <source>`.
+
+- **Your data stays on this machine.** The CLI calls your provider directly. Nothing from your source, and not your key, is sent to Antevo. Because the data and its licence are yours, `px`, `peers` and `tech` show price levels and ratios. Antevo's own data never shows price levels.
+- **Every figure says where it came from**, for example `Source: Financial Modeling Prep (your key) · 2026-12-05 14:02 UTC`.
+- **Keys** are read from the environment first (`ANTEVO_FMP_KEY`, or the provider's usual name such as `FMP_API_KEY`). Otherwise they are kept in the OS keychain: macOS `security`, or Linux `secret-tool`. Where neither exists, they go in `~/.antevo/keys.json` at 0600, and the CLI says so. Settings live in `~/.antevo/sources.json`, which never holds a key.
+- **Cache:** answers are kept in `~/.antevo/cache` for a minute (prices), twelve hours (history) or a week (fundamentals), so a free plan's call limit lasts the day.
+- **`tech` describes; it never advises.** It reports trend, regime, averages, RSI, MACD, volatility and moves against a benchmark. It has no backtest and gives no buy or sell call. With no history source of your own, it gives Antevo's technical read in words (after `antevo login`).
 
 ## Servers
 

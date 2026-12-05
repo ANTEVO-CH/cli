@@ -14,6 +14,8 @@ import { login } from './auth.js';
 import { load, clear } from './store.js';
 import { SERVERS, NEEDS_AUTH, type ServerName } from './config.js';
 import { tremorText, boardText } from './format.js';
+import * as own from './sources/commands.js';
+import { terminal, TERMINAL_USAGE } from './terminal/run.js';
 
 const USAGE = `antevo — Antevo from the terminal
 
@@ -28,6 +30,12 @@ const USAGE = `antevo — Antevo from the terminal
   antevo board                      today's business board for companies (no account needed)
   antevo brief                      the Executive Brief (no account needed)
   antevo ask <desk> <question>      ask an Antevo research desk (needs \`antevo login\`)
+
+The terminal (your own market data and Antevo's reads on one screen; try --demo):
+${TERMINAL_USAGE}
+
+Your own market data (a provider key, your files or any MCP server; it never leaves this machine):
+${own.SOURCES_USAGE}
 
   --server 0700|tremor|strategy|executive|trademark|wealth|mandates|research   default: executive
   --json                                                     raw JSON instead of text
@@ -56,7 +64,8 @@ async function main(): Promise<number> {
   // is not mistaken for a positional argument.
   const si = argv.indexOf('--server');
   const cleaned = si >= 0 ? [...argv.slice(0, si), ...argv.slice(si + 2)] : argv;
-  const { positional, args, flags } = parseArgs(cleaned.slice(1));
+  const { positional, args, flags } = parseArgs(own.stripValues(cleaned.slice(1), own.VALUE_FLAGS));
+  const days = Number(own.valueOf(argv, 'days') ?? NaN);
   const server = pickServer(flags, argv);
   const asJson = flags.has('json');
   // A 401 from a server `antevo login` does not sign in to gets a plain reason.
@@ -178,6 +187,39 @@ async function main(): Promise<number> {
       else { console.log(textOf(result)); }
       return result?.isError ? 1 : 0;
     }
+
+    case 'terminal': {
+      const n = (name: string) => { const v = Number(own.valueOf(argv, name)); return Number.isFinite(v) && v > 0 ? v : undefined; };
+      return terminal({ symbols: positional, demo: flags.has('demo'), once: flags.has('once'), plain: flags.has('plain'),
+        theme: own.valueOf(argv, 'theme'), width: n('width'), height: n('height') });
+    }
+
+    case 'sources':
+      return own.sources(positional, argv, asJson);
+
+    case 'px':
+      return own.px(positional, asJson);
+
+    case 'history':
+      return own.history(positional[0], Number.isFinite(days) && days > 0 ? days : 365, asJson);
+
+    case 'peers':
+      return own.peers(positional[0], own.valueOf(argv, 'peers'), asJson);
+
+    case 'tech':
+      return own.tech(positional[0], own.valueOf(argv, 'benchmark'), Number.isFinite(days) && days > 0 ? days : 400, asJson,
+        async (symbol) => {
+          // No history source of your own: Antevo's technical read, in words and percentages.
+          const client = await connect('wealth').catch((e) => {
+            throw new Error(`${e instanceof Error ? e.message : e}. Or add your own history source: antevo sources add fmp`);
+          });
+          const result: any = await client.callTool({ name: 'run_technical_analysis',
+            arguments: { identifier: symbol, analysis_mode: 'analysis', ...(own.valueOf(argv, 'benchmark') ? { benchmark: own.valueOf(argv, 'benchmark') } : {}) } });
+          await client.close();
+          if (asJson) console.log(JSON.stringify(result.structuredContent ?? result, null, 2));
+          else console.log(`${textOf(result)}\n\n  Source: Antevo. Add your own history source for levels: antevo sources add fmp`);
+          return result?.isError ? 1 : 0;
+        });
 
     default:
       console.error(`  unknown command "${cmd}"\n`);

@@ -18,6 +18,8 @@ export const SERVERS = {
   trademark: 'https://trademark.antevo.ch/mcp',
   mandates: 'https://api.antevo.ch/mcp/mandates/mcp',
   research: 'https://api.antevo.ch/mcp/research/mcp',
+  companies: 'https://api.antevo.ch/mcp/companies/mcp',
+  guard: 'https://api.antevo.ch/mcp/guard/me/mcp',
 } as const;
 
 export type ServerName = keyof typeof SERVERS;
@@ -32,6 +34,8 @@ export const NEEDS_AUTH: Record<ServerName, boolean> = {
   wealth: true,
   mandates: true,
   research: true,
+  companies: true,
+  guard: true,
 };
 
 export const ISSUER = 'https://api.antevo.ch';

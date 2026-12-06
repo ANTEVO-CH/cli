@@ -1,6 +1,6 @@
 {
   "name": "@antevo/cli",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Antevo from the terminal — the same MCP surface your assistant uses, scriptable.",
   "type": "module",
   "bin": {

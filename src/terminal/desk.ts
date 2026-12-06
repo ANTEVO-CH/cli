@@ -46,6 +46,7 @@ export interface SourcesApi {
 export type Action =
   | { do: 'zoom' } | { do: 'quit' } | { do: 'refresh' } | { do: 'save' }
   | { do: 'close'; which?: number }
+  | { do: 'move'; which?: number; to: string }
   | { do: 'theme'; name: string }
   | { do: 'open'; code: string; arg: string; another: boolean }
   | { do: 'symbol'; symbol: string }
@@ -69,6 +70,13 @@ export function parseCommand(line: string): Action {
     if (H === '?') return { do: 'open', code: 'HELP', arg: '', another: false };
     if (H === 'ALL') return { do: 'open', code: 'HELP', arg: '', another: false };
     if (H === 'X' || H === 'CLOSE') return { do: 'close', which: /^\d+$/.test(rest[0] ?? '') ? Number(rest[0]) : undefined };
+    // MOVE 3 1 puts panel 3 first; MOVE 3 UP (DOWN, FIRST, LAST) by a word; with one word, the panel in focus.
+    // $MOVE is the instrument.
+    if (H === 'MOVE') {
+      if (rest.length === 2 && /^\d+$/.test(rest[0])) return { do: 'move', which: Number(rest[0]), to: rest[1].toUpperCase() };
+      if (rest.length === 1) return { do: 'move', to: rest[0].toUpperCase() };
+      return { do: 'say', text: 'MOVE 3 1 puts panel 3 first. Or MOVE 3 UP, DOWN, FIRST or LAST. With one word, it moves the panel in focus.' };
+    }
     if (H === 'NIGHT' || H === 'AMBER' || H === 'PAPER') return { do: 'theme', name: H };
     if (H === 'LOGIN' || H === 'LOGOUT') return { do: 'say', text: `Leave the terminal (Q) and run  antevo ${H.toLowerCase()}  in your shell.` };
     if (H === 'HH' || H === 'HOUSEHOLD') return { do: 'household', pick: arg };
@@ -240,9 +248,26 @@ export class Desk {
         this.zoom = false;
         break;
       }
+      case 'move': this.move(a.which, a.to); break;
       case 'src': await this.src(a.sub, a.args); break;
       case 'household': await this.household(a.pick); break;
     }
+  }
+
+  /** Reorder: the panel at `which` (from 1; the one in focus when left out) goes to a place or by a word. The focus follows it. */
+  private move(which: number | undefined, to: string): void {
+    const n = this.tiles.length, from = which ?? this.focus + 1;
+    if (n < 2) { this.message = 'Nothing to reorder with fewer than two panels open.'; return; }
+    if (from < 1 || from > n) { this.message = `No panel ${from}: there are ${n}.`; return; }
+    const place = to === 'UP' ? from - 1 : to === 'DOWN' ? from + 1 : to === 'FIRST' ? 1 : to === 'LAST' ? n : /^\d+$/.test(to) ? Number(to) : NaN;
+    if (Number.isNaN(place)) { this.message = 'MOVE 3 1 puts panel 3 first. Or MOVE 3 UP, DOWN, FIRST or LAST.'; return; }
+    if (place < 1 || place > n) { this.message = to === 'UP' ? `Panel ${from} is already first.` : to === 'DOWN' ? `Panel ${from} is already last.` : `The place is a number from 1 to ${n}.`; return; }
+    if (place === from) { this.message = `Panel ${from} is already there.`; return; }
+    const [tile] = this.tiles.splice(from - 1, 1);
+    this.tiles.splice(place - 1, 0, tile);
+    this.focus = place - 1;
+    this.zoom = false;
+    this.message = `Panel ${from} is now panel ${place}. SAVE keeps the order.`;
   }
 
   private async src(sub: string, args: string[]): Promise<void> {

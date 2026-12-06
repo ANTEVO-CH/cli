@@ -112,6 +112,33 @@ test('the command line: codes, instruments, and the words that run the desk', ()
   assert.equal(parseCommand('amber').do, 'theme');
   assert.equal(parseCommand('rm -rf /').do, 'say');
   assert.equal(parseCommand('LOGIN').do, 'say');
+  assert.deepEqual(parseCommand('move 3 1'), { do: 'move', which: 3, to: '1' });
+  assert.deepEqual(parseCommand('MOVE 2 up'), { do: 'move', which: 2, to: 'UP' });
+  assert.deepEqual(parseCommand('move last'), { do: 'move', to: 'LAST' });
+  assert.equal(parseCommand('MOVE').do, 'say');
+  assert.equal(parseCommand('MOVE 1 2 3').do, 'say');
+  assert.deepEqual(parseCommand('$MOVE'), { do: 'symbol', symbol: 'MOVE' });
+});
+
+test('MOVE reorders the panels, the focus follows, and SAVE keeps the order', async () => {
+  const desk = await demoDesk();
+  const before = desk.tiles.map((t) => t.code);
+  assert.ok(before.length >= 4);
+  await desk.exec('MOVE 3 1');
+  assert.deepEqual(desk.tiles.map((t) => t.code), [before[2], before[0], before[1], ...before.slice(3)]);
+  assert.equal(desk.focus, 0);
+  assert.deepEqual(desk.saved().tiles.map((t) => t.code), desk.tiles.filter((t) => t.code !== 'HELP').map((t) => t.code));
+  await desk.exec('MOVE DOWN');                      // one word: the panel in focus
+  assert.equal(desk.tiles[1].code, before[2]);
+  assert.equal(desk.focus, 1);
+  await desk.exec('MOVE 1 LAST');
+  assert.equal(desk.tiles.at(-1).code, before[0]);
+  const order = desk.tiles.map((t) => t.code);
+  for (const bad of ['MOVE 1 UP', `MOVE ${order.length} DOWN`, 'MOVE 99 1', 'MOVE 1 99', 'MOVE 2 2', 'MOVE 1 SIDEWAYS']) {
+    await desk.exec(bad);
+    assert.deepEqual(desk.tiles.map((t) => t.code), order, bad);
+    assert.ok(desk.message, bad);
+  }
 });
 
 test('panels tile the screen exactly, and the focus picks the page', () => {

@@ -494,7 +494,7 @@ const help: PanelDef = {
     out.push(P('dim', 'THE DESK'));
     const keys: [string, string][] = [['SRC', 'your sources; SRC ADD fmp adds one without leaving'], ['HH', 'the households your account reads; HH 2 picks one'], ['+CODE', 'a second panel of the same kind: +CHART MSFT'], ['X', 'close the panel in focus; X 3 closes the third'],
       ['Tab', 'move the focus to the next panel; Shift+Tab goes back'], ['Enter', 'on an empty line: the panel in focus fills the screen, and back'],
-      ['↑ ↓', 'scroll the panel in focus; PgUp and PgDn by a page'], ['R', 'ask every source again'], ['SAVE', 'keep this desk for next time'],
+      ['↑ ↓', 'scroll the panel in focus; PgUp and PgDn by a page'], ['R', 'ask every source again'], ['MOVE', 'reorder: MOVE 3 1 puts panel 3 first; also UP, DOWN, FIRST, LAST'], ['SAVE', 'keep this desk for next time'],
       ['NIGHT', 'the colours; also AMBER and PAPER'], ['Q', 'leave']];
     for (const [k, v] of keys) out.push(P.bold(P('accent', fit(k, 8))) + v);
     return out.map((l) => cut(l, w));

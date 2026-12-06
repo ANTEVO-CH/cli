@@ -121,7 +121,7 @@ The costs in `MONEY`, `LOAN` and `BAD` are Antevo's what-ifs run on your holding
 
 The list panels (`COMP`, `CORR`, `SCAN`) use your watchlist when you type no instruments.
 
-Tab moves the focus, Enter on an empty line fills the screen with the panel in focus, the arrows scroll it, `X` closes it, `+CHART MSFT` opens a second one, `SAVE` keeps the desk for next time, `AMBER`, `NIGHT` and `PAPER` change the colours, `Q` leaves. `antevo terminal --once` draws one frame and exits, for a pipe or a screenshot.
+Tab moves the focus, Enter on an empty line fills the screen with the panel in focus, the arrows scroll it, `X` closes it, `MOVE 3 1` puts panel 3 first (also `MOVE 3 UP`, `DOWN`, `FIRST`, `LAST`; with one word it moves the panel in focus), `+CHART MSFT` opens a second one, `SAVE` keeps the desk for next time, `AMBER`, `NIGHT` and `PAPER` change the colours, `Q` leaves. `antevo terminal --once` draws one frame and exits, for a pipe or a screenshot.
 
 The rules are the ones below: a price level or a figure is shown only from your own source, labelled with it, and it is never sent to Antevo; nothing on the screen says buy or sell.
 

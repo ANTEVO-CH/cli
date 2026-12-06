@@ -5,7 +5,7 @@
 
 # @antevo/cli: Antevo from the terminal
 
-**The same MCP connections your assistant uses, scriptable.** The 07:00 Brief, Tremor Watch, Strategy Radar, Executive, Trademark, Wealth, Mandates and Research — reached from a shell, piped through `jq`, run over SSH or in a container. No account for The 07:00 Brief, Tremor Watch, Strategy Radar, Executive or trademark screening; `antevo login` for Wealth, Mandates and Research.
+**Antevo Terminal, and the same MCP connections your assistant uses, scriptable.** `npx @antevo/cli terminal` opens one full screen of panels you type into: Antevo's daily read and the public registers for anyone, your own money when you sign in, your own market data on your own machine. Beside it, The 07:00 Brief, Tremor Watch, Strategy Radar, Executive, Trademark, Wealth, Mandates and Research — reached from a shell, piped through `jq`, run over SSH or in a container. No account for The 07:00 Brief, Tremor Watch, Strategy Radar, Executive or trademark screening; `antevo login` for Wealth, Mandates and Research.
 
 [![npm](https://img.shields.io/npm/v/@antevo/cli?label=npm&color=252c28&labelColor=9b7936)](https://www.npmjs.com/package/@antevo/cli)
 [![node](https://img.shields.io/node/v/@antevo/cli?color=252c28&labelColor=9b7936)](https://www.npmjs.com/package/@antevo/cli)
@@ -13,12 +13,15 @@
 [![Servers](https://img.shields.io/badge/servers-8-252c28?labelColor=9b7936)](#servers)
 
 ```bash
+npx @antevo/cli terminal       # Antevo Terminal: type a code, get a panel, no account to start
 npx @antevo/cli morning        # The 07:00 Brief — no account, no signup
 npx @antevo/cli tremor         # this week's Tremor index
 npx @antevo/cli board          # today's business board for companies
 npx @antevo/cli brief          # the Executive Brief
 npx @antevo/cli tools          # what's available, live from the server
 ```
+
+The same terminal runs on the web at [wealth.antevo.ch/terminal](https://wealth.antevo.ch/terminal); signed in, your panels are the same in both. The product page: [antevo.ch/terminal](https://antevo.ch/terminal/).
 
 ### Why a client, not a wrapper
 

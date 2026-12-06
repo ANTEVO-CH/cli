@@ -1,7 +1,7 @@
 {
   "name": "@antevo/cli",
-  "version": "0.8.0",
-  "description": "Antevo from the terminal — the same MCP surface your assistant uses, scriptable.",
+  "version": "0.8.1",
+  "description": "Antevo Terminal in your command line: type a code, get a panel. Plus the same MCP connections your assistant uses, scriptable.",
   "type": "module",
   "bin": {
     "antevo": "dist/index.js"
@@ -36,12 +36,17 @@
     "wealth",
     "trademark",
     "mandates",
-    "research"
+    "research",
+    "terminal",
+    "tui",
+    "antevo-terminal",
+    "market-data",
+    "tremor-watch"
   ],
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ANTEVO-CH/cli.git"
   },
-  "homepage": "https://antevo.ch/mcp"
+  "homepage": "https://antevo.ch/terminal/"
 }

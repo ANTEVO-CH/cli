@@ -60,9 +60,13 @@ export function plainLines(o: any, w: number, P: Paint, depth = 0, max = 60): st
 
 // ---- your book, signed in --------------------------------------------------------------------
 
+// The household's own dates from the calendar: loans (and loans it made), held bonds and products
+// maturing, coupons, options expiring, papers and bank links to renew. The label says what it is.
+const OWN: Record<string, string> = { loan: 'loan', maturity: 'yours', coupon: 'yours', expiry: 'yours', papers: 'papers', bank_link: 'bank' };
+
 const due: PanelDef = {
   code: 'DUE', title: 'What is due', takes: 'nothing', kind: 'account',
-  about: 'the dates in the coming weeks that touch what you hold, with the releases that move markets',
+  about: 'what falls due in the coming weeks: your loans and the loans you made, bonds maturing, papers and bank links to renew, then the dates that touch what you hold',
   async load(env) {
     const r = await wealth(env, 'get_upcoming_calendar', { days: '30' });
     return { r, household: who(env), source: srcName(r) };
@@ -70,17 +74,20 @@ const due: PanelDef = {
   render(d, w, h, P) {
     const items: any[] = d.r.items ?? [];
     if (!items.length) return [P('dim', 'Nothing dated in the coming weeks.')];
-    const yours = (i: any) => i.kind !== 'macro' && i.kind !== 'lifestyle';
+    const own = items.filter((i) => OWN[i.kind]);
+    const yours = (i: any) => !OWN[i.kind] && i.kind !== 'macro' && i.kind !== 'lifestyle';
     const mine = items.filter(yours), high = items.filter((i) => i.kind === 'macro' && i.severity === 'High');
-    const out = [`${P.bold(plural(d.r.total ?? items.length, 'date'))} ahead: ${P('accent', `${mine.length} on what you hold`)} · ${P('warn', `${high.length} high-impact releases`)}`, ''];
-    const room = Math.max(4, h - 5), rest = items.filter((i) => !yours(i) && !high.includes(i));
-    const shown = [...mine, ...high.slice(0, Math.max(0, room - mine.length)), ...rest.slice(0, Math.max(0, room - mine.length - high.length))].slice(0, room)
+    const head = [own.length ? P('accent', `${own.length} on your own book`) : '', P('accent', `${mine.length} on what you hold`), P('warn', `${high.length} high-impact releases`)].filter(Boolean);
+    const out = [`${P.bold(plural(d.r.total ?? items.length, 'date'))} ahead: ${head.join(' · ')}`, ''];
+    const room = Math.max(4, h - 5), first = [...own, ...mine], rest = items.filter((i) => !OWN[i.kind] && !yours(i) && !high.includes(i));
+    const shown = [...first, ...high.slice(0, Math.max(0, room - first.length)), ...rest.slice(0, Math.max(0, room - first.length - high.length))].slice(0, room)
       .sort((a, b) => String(a.due_at).localeCompare(String(b.due_at)));
     let last = '';
     for (const i of shown) {
       const dt = day(i.due_at), ticker = yours(i) ? clean(String(i.id).split(':')[2] ?? '') : '';
       const label = clean(i.label).replace(/\s*\([A-Z][a-z]+ \d{1,2}, \d{2,4}\)\s*$/, '');
-      out.push(cut(`${P('dim', fit(dt === last ? '' : dt, 11))}${yours(i) ? `${P('accent', 'yours ')}${P.bold(ticker)} ` : ''}${i.kind === 'lifestyle' ? P('dim', label) : label}${i.severity === 'High' ? P('warn', '  high impact') : ''}`, w));
+      const tag = OWN[i.kind] ? `${P('accent', fit(OWN[i.kind], 7))}` : yours(i) ? `${P('accent', 'yours ')}${P.bold(ticker)} ` : '';
+      out.push(cut(`${P('dim', fit(dt === last ? '' : dt, 11))}${tag}${i.kind === 'lifestyle' ? P('dim', label) : label}${i.severity === 'High' ? P('warn', '  high impact') : ''}`, w));
       last = dt;
     }
     if (items.length > shown.length) out.push(P('dim', `and ${items.length - shown.length} more, lower impact`));

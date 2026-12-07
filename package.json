@@ -1,6 +1,6 @@
 {
   "name": "@antevo/cli",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Antevo Terminal in your command line: type a code, get a panel. Plus the same MCP connections your assistant uses, scriptable.",
   "type": "module",
   "bin": {

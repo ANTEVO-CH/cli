@@ -649,7 +649,10 @@ test('the rest of the catalogue draws: due, banks, income, the map, collectibles
     for (const [w, h] of [[170, 50], [60, 24]]) d.frame(w, h, colour).forEach((l, i) => assert.equal(len(l), w, `${cmd} ${w}x${h} line ${i}`));
     return { text: d.frame(wide, 60, plain).join('\n'), tile: d.tiles[0] }; };
   const ready = async (cmd) => { const r = await one(cmd); assert.equal(r.tile.status, 'ready', `${cmd}: ${r.tile.words}`); return r.text; };
-  assert.match(await ready('DUE'), /2 on what you hold · 1 high-impact releases/);
+  const dueText = await ready('DUE');
+  assert.match(dueText, /6 dates ahead: 2 on your own book · 2 on what you hold · 1 high-impact releases/);
+  assert.match(dueText, /loan +Mortgage from Made-up Bank: rate reset/);
+  assert.match(dueText, /papers +Passport expires/);
   assert.match(await ready('BANK'), /2 accounts at 2 banks/);
   assert.match(await ready('INC'), /Past 12 months +CHF 212,400\.00/);
   assert.match(await ready('GEO CH'), /CH 7 ransomware victims/);
